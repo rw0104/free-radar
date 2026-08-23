@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="app-icon.png" width="88" alt="Free Radar">
 </p>
 
