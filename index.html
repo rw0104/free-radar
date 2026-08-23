@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free Radar · OpenRouter 免费模型雷达</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="brand">
+        <img class="app-icon" src="/src/assets/icon.png" alt="Free Radar" />
+        <div class="brand-text">
+          <span class="brand-name">Free Radar</span>
+          <span class="brand-sub">OpenRouter 免费模型雷达</span>
+        </div>
+      </div>
+
+      <nav class="segmented" id="tabs" role="tablist" aria-label="视图切换">
+        <span class="segmented-thumb" id="seg-thumb"></span>
+        <button class="segment active" data-tab="models" role="tab" aria-selected="true">模型</button>
+        <button class="segment" data-tab="history" role="tab" aria-selected="false">历史</button>
+        <button class="segment" data-tab="archive" role="tab" aria-selected="false">档案</button>
+      </nav>
+
+      <div class="status-cluster">
+        <div class="stat" title="当前快照中的免费模型数量">
+          <span class="stat-num accent" id="stat-free">–</span>
+          <span class="stat-cap">免费</span>
+        </div>
+        <div class="stat" title="OpenRouter 当前全量模型数量">
+          <span class="stat-num" id="stat-total">–</span>
+          <span class="stat-cap">全量</span>
+        </div>
+        <div class="stat" id="stat-last-wrap" title="上次抓取时间">
+          <span class="stat-time" id="stat-last">–</span>
+          <span class="stat-cap">上次抓取</span>
+        </div>
+        <div class="stat" title="距下次自动抓取">
+          <span class="stat-time" id="stat-next">–</span>
+          <span class="stat-cap">下次抓取</span>
+        </div>
+        <button class="btn-primary" id="btn-refresh">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.2 8a5.2 5.2 0 1 1-1.52-3.68M13.2 2.8v2.6h-2.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          立即刷新
+        </button>
+        <button class="btn-icon" id="btn-theme" aria-label="切换外观">◐</button>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      <!-- 模型 -->
+      <section class="view" id="view-models">
+        <div class="filter-row">
+          <label class="search-field">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input id="search" type="search" placeholder="搜索模型名称或 ID" />
+          </label>
+          <select id="filter-provider"><option value="">全部提供方</option></select>
+          <select id="filter-modality"><option value="">全部模态</option></select>
+          <select id="sort-by">
+            <option value="created-desc">最新上架优先</option>
+            <option value="created-asc">最早上架优先</option>
+            <option value="name-asc">名称 A→Z</option>
+            <option value="ctx-desc">上下文长度 ↓</option>
+          </select>
+        </div>
+
+        <div class="group">
+          <div class="group-header">提供方分布 <span class="group-hint" id="provider-hint"></span></div>
+          <div class="group-body chart-body" id="provider-chart"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-header">免费模型 <span class="group-hint" id="models-count"></span></div>
+          <div class="group-body table-scroll">
+            <table id="model-table">
+              <thead>
+                <tr>
+                  <th>模型</th>
+                  <th>提供方</th>
+                  <th>模态</th>
+                  <th class="num">上下文</th>
+                  <th class="num">上架时间</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="model-tbody"></tbody>
+            </table>
+            <p class="empty hidden" id="models-empty">没有匹配的模型,试试放宽筛选条件。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 历史 -->
+      <section class="view hidden" id="view-history">
+        <div class="group">
+          <div class="group-header">快照时间线 <span class="group-hint">每 12 小时自动记录</span></div>
+          <div class="group-body" id="timeline"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-header">快照对比</div>
+          <div class="group-body diff-body">
+            <div class="diff-picker">
+              <label>旧快照 <select id="diff-old"></select></label>
+              <label>新快照 <select id="diff-new"></select></label>
+              <button class="btn-secondary" id="btn-diff">对比</button>
+            </div>
+            <div id="diff-result"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 档案 -->
+      <section class="view hidden" id="view-archive">
+        <div class="filter-row">
+          <label class="search-field">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input id="archive-search" type="search" placeholder="搜索模型名称或 ID" />
+          </label>
+          <select id="archive-status">
+            <option value="">全部状态</option>
+            <option value="active">在架</option>
+            <option value="removed">已下架</option>
+          </select>
+        </div>
+
+        <div class="group">
+          <div class="group-header">模型档案 <span class="group-hint">首次发现、最后出现与下架时间</span></div>
+          <div class="group-body table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>状态</th>
+                  <th>模型</th>
+                  <th>提供方</th>
+                  <th>模态</th>
+                  <th class="num">首次发现</th>
+                  <th class="num">最后出现</th>
+                  <th class="num">下架时间</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="archive-tbody"></tbody>
+            </table>
+            <p class="empty hidden" id="archive-empty">暂无档案记录,抓取两轮后这里会展示完整的生命周期。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="status-bar">
+      <span id="status-msg"></span>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
